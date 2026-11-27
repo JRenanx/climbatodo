@@ -19,7 +19,6 @@ import { ApiRequestError, createTask, errorMessage, updateTask } from "@/lib/tas
 import type { Task } from "@/lib/types";
 
 type TaskFormProps = {
-  /** Tarefa a editar; sem ela, o formulário cria uma nova. */
   task?: Task | null;
   onSaved: () => void;
   onCancel: () => void;
@@ -35,7 +34,7 @@ export function TaskForm({ task, onSaved, onCancel }: TaskFormProps) {
     setError,
     formState: { errors, isValid, isSubmitting },
   } = useForm<TaskFormInput, unknown, TaskInput>({
-    resolver: zodResolver(taskSchema), // mesmo schema usado na API
+    resolver: zodResolver(taskSchema),
     mode: "onChange",
     defaultValues: {
       title: task?.title ?? "",
@@ -56,7 +55,6 @@ export function TaskForm({ task, onSaved, onCancel }: TaskFormProps) {
       }
       onSaved();
     } catch (error) {
-      // Se a API recusar algum campo, mostra o erro embaixo dele.
       if (error instanceof ApiRequestError && error.fieldErrors) {
         for (const [field, messages] of Object.entries(error.fieldErrors)) {
           if (messages?.[0] && field in taskSchema.shape) {

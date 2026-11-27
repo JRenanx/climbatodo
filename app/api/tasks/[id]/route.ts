@@ -4,7 +4,6 @@ import { jsonError, parseTaskBody, serverError } from "@/lib/api-helpers";
 
 const NOT_FOUND = "Tarefa não encontrada.";
 
-// PUT /api/tasks/:id  -> substitui os dados da tarefa
 export async function PUT(request: Request, ctx: RouteContext<"/api/tasks/[id]">) {
   const { id } = await ctx.params;
   if (!z.uuid().safeParse(id).success) return jsonError(404, NOT_FOUND);
@@ -25,7 +24,6 @@ export async function PUT(request: Request, ctx: RouteContext<"/api/tasks/[id]">
   return Response.json(data);
 }
 
-// DELETE /api/tasks/:id  -> exclui a tarefa
 export async function DELETE(_request: Request, ctx: RouteContext<"/api/tasks/[id]">) {
   const { id } = await ctx.params;
   if (!z.uuid().safeParse(id).success) return jsonError(404, NOT_FOUND);

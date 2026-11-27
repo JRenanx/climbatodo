@@ -18,7 +18,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage, listTasks } from "@/lib/tasks-api";
 import type { Task } from "@/lib/types";
 
-/** Resultado da última busca. `key` identifica para qual busca ele vale. */
 type LoadResult = { key: string; tasks: Task[] | null; error: string | null };
 
 export function TaskList() {
@@ -38,11 +37,10 @@ export function TaskList() {
     listTasks(query, controller.signal)
       .then((tasks) => setResult({ key, tasks, error: null }))
       .catch((error) => {
-        if (controller.signal.aborted) return; // busca substituída por outra mais nova
+        if (controller.signal.aborted) return;
         setResult((previous) => ({ key, tasks: previous?.tasks ?? null, error: errorMessage(error) }));
       });
 
-    // Cancela a requisição anterior se o usuário digitar de novo.
     return () => controller.abort();
   }, [query, reloadCount]);
 

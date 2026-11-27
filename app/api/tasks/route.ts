@@ -2,7 +2,6 @@ import type { NextRequest } from "next/server";
 import { supabase } from "@/lib/supabase";
 import { parseTaskBody, serverError } from "@/lib/api-helpers";
 
-// GET /api/tasks?q=termo  -> lista (com busca opcional) ordenada pela data prevista
 export async function GET(request: NextRequest) {
   const q = request.nextUrl.searchParams.get("q")?.trim() ?? "";
 
@@ -23,7 +22,6 @@ export async function GET(request: NextRequest) {
   return Response.json(data);
 }
 
-// POST /api/tasks  -> cria uma tarefa
 export async function POST(request: Request) {
   const parsed = await parseTaskBody(request);
   if (parsed.response) return parsed.response;
@@ -34,12 +32,6 @@ export async function POST(request: Request) {
   return Response.json(data, { status: 201 });
 }
 
-/**
- * Prepara o termo digitado para o filtro `or(... ilike ...)` do PostgREST:
- * 1. escapa % e _ para serem buscados literalmente (e não como curingas);
- * 2. escapa \ e " porque o valor vai entre aspas (aspas permitem vírgulas e
- *    parênteses no termo sem quebrar a sintaxe do filtro).
- */
 function escapeForIlike(term: string) {
   const likeEscaped = term.replace(/[\\%_]/g, "\\$&");
   return likeEscaped.replace(/[\\"]/g, "\\$&");

@@ -1,8 +1,6 @@
 import type { TaskInput } from "./task-schema";
 import type { ApiError, Task } from "./types";
 
-// Funções usadas pelos componentes (navegador) para falar com as rotas /api/tasks.
-
 export class ApiRequestError extends Error {
   status: number;
   fieldErrors?: ApiError["fieldErrors"];
@@ -14,7 +12,6 @@ export class ApiRequestError extends Error {
   }
 }
 
-/** Mensagem amigável para mostrar ao usuário a partir de qualquer erro. */
 export function errorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) return error.message;
   return "Algo deu errado. Tente novamente.";
@@ -62,7 +59,6 @@ export function deleteTask(id: string) {
   return request<void>(`/api/tasks/${id}`, { method: "DELETE" });
 }
 
-/** Monta o corpo do PUT a partir de uma tarefa existente (usado ao alternar o status). */
 export function toTaskInput(task: Task): TaskInput {
   return {
     title: task.title,

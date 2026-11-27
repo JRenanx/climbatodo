@@ -1,10 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
-// Cliente usado apenas nas rotas /api (servidor).
-// A chave service_role ignora o RLS, por isso nunca pode chegar ao navegador:
-// o import "server-only" acima faz o build falhar se isso acontecer.
-
 const url = process.env.SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 

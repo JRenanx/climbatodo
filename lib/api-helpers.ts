@@ -12,10 +12,6 @@ export function serverError(context: string, cause: unknown) {
   return jsonError(500, "Não foi possível concluir a operação. Tente novamente.");
 }
 
-/**
- * Lê o corpo JSON e valida com o mesmo schema do formulário.
- * Retorna a linha pronta para o banco ou uma resposta 400.
- */
 export async function parseTaskBody(request: Request) {
   let body: unknown;
   try {
@@ -32,6 +28,5 @@ export async function parseTaskBody(request: Request) {
   }
 
   const { title, description, due_date, status } = result.data;
-  // Descrição vazia é gravada como null.
   return { row: { title, description: description || null, due_date, status } };
 }

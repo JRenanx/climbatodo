@@ -14,7 +14,6 @@ type SearchBarProps = {
 export function SearchBar({ onSearch, loading }: SearchBarProps) {
   const [value, setValue] = useState("");
 
-  // Só dispara a busca depois que o usuário para de digitar por 300 ms.
   useEffect(() => {
     const timer = setTimeout(() => onSearch(value.trim()), DEBOUNCE_MS);
     return () => clearTimeout(timer);
