@@ -106,13 +106,26 @@ export function TaskItem({ task, onEdit, onChanged }: TaskItemProps) {
       </div>
 
       <div className="flex shrink-0 gap-1">
-        <Button variant="ghost" size="icon-sm" onClick={() => onEdit(task)} aria-label="Editar tarefa">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={() => onEdit(task)}
+          aria-label="Editar tarefa"
+          className="hover:bg-blue-50 hover:text-blue-600 dark:hover:bg-blue-950 dark:hover:text-blue-400"
+        >
           <PencilIcon />
         </Button>
 
         <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
           <AlertDialogTrigger
-            render={<Button variant="ghost" size="icon-sm" aria-label="Excluir tarefa" />}
+            render={
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Excluir tarefa"
+                className="hover:bg-destructive/10 hover:text-destructive aria-expanded:bg-destructive/10 aria-expanded:text-destructive"
+              />
+            }
           >
             <Trash2Icon />
           </AlertDialogTrigger>
@@ -126,7 +139,12 @@ export function TaskItem({ task, onEdit, onChanged }: TaskItemProps) {
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel disabled={deleting}>Cancelar</AlertDialogCancel>
-              <AlertDialogAction variant="destructive" onClick={handleDelete} disabled={deleting}>
+              <AlertDialogAction
+                variant="destructive"
+                onClick={handleDelete}
+                disabled={deleting}
+                className="hover:bg-destructive hover:text-white"
+              >
                 {deleting ? "Excluindo..." : "Excluir"}
               </AlertDialogAction>
             </AlertDialogFooter>
