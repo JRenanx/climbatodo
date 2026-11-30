@@ -13,6 +13,25 @@ create table if not exists public.tasks (
 
 create index if not exists tasks_due_date_idx on public.tasks (due_date);
 
+create extension if not exists unaccent with schema extensions;
+
+create or replace function public.immutable_unaccent(value text)
+returns text
+language sql
+immutable
+parallel safe
+strict
+set search_path = ''
+as $$
+  select extensions.unaccent('extensions.unaccent'::regdictionary, value);
+$$;
+
+alter table public.tasks
+  add column if not exists search_text text
+  generated always as (
+    public.immutable_unaccent(lower(title || ' ' || coalesce(description, '')))
+  ) stored;
+
 create or replace function public.set_updated_at()
 returns trigger
 language plpgsql

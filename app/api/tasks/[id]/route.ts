@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { supabase } from "@/lib/supabase";
+import { supabase, TASK_COLUMNS } from "@/lib/supabase";
 import { jsonError, parseTaskBody, serverError } from "@/lib/api-helpers";
 
 const NOT_FOUND = "Tarefa não encontrada.";
@@ -15,7 +15,7 @@ export async function PUT(request: Request, ctx: RouteContext<"/api/tasks/[id]">
     .from("tasks")
     .update(parsed.row)
     .eq("id", id)
-    .select()
+    .select(TASK_COLUMNS)
     .maybeSingle();
 
   if (error) return serverError("editar tarefa", error);
