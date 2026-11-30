@@ -15,8 +15,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Textarea } from "@/components/ui/textarea";
 import { formatDateBR, fromIsoDate, isValidIsoDate, toIsoDate } from "@/lib/date";
 import { taskSchema, type TaskFormInput, type TaskInput } from "@/lib/task-schema";
-import { ApiRequestError, createTask, errorMessage, updateTask } from "@/lib/tasks-api";
+import { ApiRequestError, createTask, errorMessage, toTaskInput, updateTask } from "@/lib/tasks-api";
 import type { Task } from "@/lib/types";
+
+const EMPTY_TASK: TaskFormInput = { title: "", description: "", due_date: "", status: "pendente" };
 
 type TaskFormProps = {
   task?: Task | null;
@@ -36,12 +38,7 @@ export function TaskForm({ task, onSaved, onCancel }: TaskFormProps) {
   } = useForm<TaskFormInput, unknown, TaskInput>({
     resolver: zodResolver(taskSchema),
     mode: "onChange",
-    defaultValues: {
-      title: task?.title ?? "",
-      description: task?.description ?? "",
-      due_date: task?.due_date ?? "",
-      status: task?.status ?? "pendente",
-    },
+    defaultValues: task ? toTaskInput(task) : EMPTY_TASK,
   });
 
   async function onSubmit(values: TaskInput) {

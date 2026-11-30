@@ -20,6 +20,8 @@ import type { Task } from "@/lib/types";
 
 type LoadResult = { key: string; tasks: Task[] | null; error: string | null };
 
+const loadKey = (reloadCount: number, query: string) => `${reloadCount}:${query}`;
+
 export function TaskList() {
   const [query, setQuery] = useState("");
   const [reloadCount, setReloadCount] = useState(0);
@@ -28,10 +30,10 @@ export function TaskList() {
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
-  const requestKey = `${reloadCount}:${query}`;
+  const requestKey = loadKey(reloadCount, query);
 
   useEffect(() => {
-    const key = `${reloadCount}:${query}`;
+    const key = loadKey(reloadCount, query);
     const controller = new AbortController();
 
     listTasks(query, controller.signal)

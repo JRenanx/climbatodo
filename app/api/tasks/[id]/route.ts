@@ -4,9 +4,11 @@ import { jsonError, parseTaskBody, serverError } from "@/lib/api-helpers";
 
 const NOT_FOUND = "Tarefa não encontrada.";
 
+const isValidId = (id: string) => z.uuid().safeParse(id).success;
+
 export async function PUT(request: Request, ctx: RouteContext<"/api/tasks/[id]">) {
   const { id } = await ctx.params;
-  if (!z.uuid().safeParse(id).success) return jsonError(404, NOT_FOUND);
+  if (!isValidId(id)) return jsonError(404, NOT_FOUND);
 
   const parsed = await parseTaskBody(request);
   if (parsed.response) return parsed.response;
@@ -26,7 +28,7 @@ export async function PUT(request: Request, ctx: RouteContext<"/api/tasks/[id]">
 
 export async function DELETE(_request: Request, ctx: RouteContext<"/api/tasks/[id]">) {
   const { id } = await ctx.params;
-  if (!z.uuid().safeParse(id).success) return jsonError(404, NOT_FOUND);
+  if (!isValidId(id)) return jsonError(404, NOT_FOUND);
 
   const { data, error } = await supabase
     .from("tasks")

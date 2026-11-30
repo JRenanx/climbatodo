@@ -36,11 +36,7 @@ export async function POST(request: Request) {
 }
 
 function normalizeSearch(term: string) {
-  return term
-    .trim()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+  return term.trim().normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
 
 function escapeLikePattern(term: string) {
