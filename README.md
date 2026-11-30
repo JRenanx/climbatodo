@@ -32,8 +32,8 @@ Aplicação web para organizar tarefas: criar, listar, editar, excluir e pesquis
 ### 1. Clonar e instalar
 
 ```bash
-git clone <URL_DO_REPOSITORIO>
-cd <pasta-do-projeto>
+git clone <https://github.com/JRenanx/climbatodo.git>
+cd <~/../Climba >
 npm install
 ```
 
