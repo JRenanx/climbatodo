@@ -7,7 +7,7 @@ Aplicação web para organizar tarefas: criar, listar, editar, excluir e pesquis
 ## Funcionalidades
 
 - Adicionar, listar, editar e excluir tarefas (a exclusão pede confirmação)
-- Pesquisa por título e descrição, sem diferenciar maiúsculas de minúsculas, com debounce de 300 ms
+- Pesquisa por título e descrição, sem diferenciar maiúsculas, minúsculas e acentos ("jose" encontra "José"), com debounce de 300 ms
 - Alternar entre **Pendente** e **Concluída** direto na lista
 - Lista ordenada pela data prevista, com badge de status e indicador de **Atrasada**
 - Validação no formulário e na API, com mensagens embaixo de cada campo
@@ -70,12 +70,18 @@ Acesse http://localhost:3000.
 
 Outros comandos: `npm run build` (build de produção) e `npm run lint` (ESLint).
 
+## Deploy na Vercel
+
+1. Importe o repositório em [vercel.com/new](https://vercel.com/new). O framework Next.js é detectado automaticamente.
+2. **Antes de clicar em Deploy**, cadastre em **Environment Variables** as mesmas `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` do `.env.local`. Sem elas, o build falha.
+3. Clique em **Deploy**. Cada push na branch `main` gera um novo deploy.
+
 ## API
 
 | Método | Rota | Descrição |
 |---|---|---|
 | `GET` | `/api/tasks` | Lista as tarefas ordenadas pela data prevista |
-| `GET` | `/api/tasks?q=termo` | Pesquisa no título e na descrição |
+| `GET` | `/api/tasks?q=termo` | Pesquisa no título e na descrição, ignorando maiúsculas e acentos |
 | `POST` | `/api/tasks` | Cria uma tarefa (`201`) |
 | `PUT` | `/api/tasks/:id` | Edita uma tarefa (`200`, ou `404` se ela não existir) |
 | `DELETE` | `/api/tasks/:id` | Exclui uma tarefa (`204`, ou `404` se ela não existir) |
@@ -115,7 +121,8 @@ supabase/schema.sql         criação da tabela, trigger e permissões
 - **Validação em três camadas.** O formulário dá feedback imediato. A API valida de novo, porque nunca confia no cliente. O banco tem `check constraints` (título não vazio, até 120 caracteres, status válido), que impedem dado inválido mesmo se a API tiver um bug.
 - **Datas como texto `AAAA-MM-DD`.** A coluna é do tipo `date` e a data trafega como string, sem passar por `new Date()`. Isso evita o bug clássico de fuso horário em que a data "volta um dia". A validação recusa datas que não existem, como `2025-02-30`.
 - **Banco acessível só pela API.** A tabela tem RLS ativado e nenhuma policy, então as chaves públicas não leem nem gravam nada. As rotas `/api` usam a chave secreta, que fica só no servidor: o import de `server-only` faz o build falhar se ela for importada no navegador.
-- **Busca segura.** O termo é escapado antes do `ilike`. `%` e `_` são buscados como texto, não como curingas, e vírgulas, parênteses e aspas não quebram o filtro.
+- **Busca sem acentos.** O `ilike` do Postgres ignora maiúsculas, mas não acentos. A tabela tem uma coluna gerada, `search_text`, com título e descrição em minúsculas e sem acento (extensão `unaccent`), que o próprio banco mantém atualizada. A API remove os acentos do termo digitado e busca nessa coluna.
+- **Busca segura.** O termo é escapado antes do `ilike`: `%` e `_` são buscados como texto, não como curingas.
 - **Busca sem condição de corrida.** Cada nova busca cancela a anterior (`AbortController`), então uma resposta atrasada nunca sobrescreve a mais recente.
 - **`updated_at` automático** por um trigger no banco, sem depender da aplicação.
 - **Datas passadas são permitidas**, mas a tarefa pendente com data anterior a hoje aparece como **Atrasada**.
